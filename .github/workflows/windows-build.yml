@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked -p qr-windows sink::synthetic -- --nocapture
       - run: cargo build --release --locked -p quarkrec
       - uses: actions/upload-artifact@v4
         with:

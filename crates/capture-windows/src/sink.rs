@@ -124,7 +124,7 @@ impl Sink {
                 .context("Creating fragmented MP4")?;
             let out = video(&MFVideoFormat_H264, ow, oh, s.frame_rate)?;
             out.SetUINT32(&MF_MT_AVG_BITRATE, bits)?;
-            out.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_Main.0 as u32)?;
+            out.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High.0 as u32)?;
             let v = writer.AddStream(&out)?;
             let a = if s.audio() {
                 Some(writer.AddStream(&audio(true)?)?)
@@ -138,9 +138,23 @@ impl Sink {
                 m.SetUINT32(&MF_MT_DEFAULT_STRIDE, w * 4)?;
                 m
             };
-            writer
-                .SetInputMediaType(v, &rgb, None)
-                .context("Configuring H.264 input")?;
+            // Constant quality: still screens use few bits, motion gets more.
+            // Not every encoder accepts it, so fall back to its default rate control.
+            let mut params = None;
+            MFCreateAttributes(&mut params, 3)?;
+            let params = params.unwrap();
+            params.SetUINT32(
+                &CODECAPI_AVEncCommonRateControlMode,
+                eAVEncCommonRateControlMode_Quality.0 as u32,
+            )?;
+            params.SetUINT32(&CODECAPI_AVEncCommonQuality, [55, 70, 85][s.quality.min(2)])?;
+            // The muxer and recovery expect frames in presentation order.
+            params.SetUINT32(&CODECAPI_AVEncMPVDefaultBPictureCount, 0)?;
+            if writer.SetInputMediaType(v, &rgb, Some(&params)).is_err() {
+                writer
+                    .SetInputMediaType(v, &rgb, None)
+                    .context("Configuring H.264 input")?;
+            }
             if let Some(i) = a {
                 writer
                     .SetInputMediaType(i, &audio(false)?, None)

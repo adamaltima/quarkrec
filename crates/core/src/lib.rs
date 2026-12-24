@@ -28,7 +28,6 @@ pub struct Settings {
     pub desktop_volume: u32,
     pub minimize: bool,
     pub notify: bool,
-    pub compress: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -55,7 +54,6 @@ impl Default for Settings {
             desktop_volume: 100,
             minimize: true,
             notify: true,
-            compress: true,
         }
     }
 }

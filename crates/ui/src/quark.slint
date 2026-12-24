@@ -231,7 +231,6 @@ export component MainWindow inherits Window {
     in-out property <int> fps;
     in-out property <int> resolution;
     in-out property <int> quality;
-    in-out property <bool> compress;
     in-out property <int> encoder;
     in-out property <int> countdown;
     in-out property <string> shortcut;
@@ -354,7 +353,6 @@ export component MainWindow inherits Window {
                 Setting{label:root.pt?"Contagem":"Countdown";MenuField{model:[root.pt?"Desativada":"Off","3 s","5 s","10 s"];current-index<=>root.countdown;}}
                 Divider{}
                 Switch{checked<=>root.cursor;label:root.pt?"Mostrar cursor":"Include cursor";}
-                Switch{checked<=>root.compress;label:root.pt?"Comprimir após gravar":"Compress after recording";}
             }
             if root.section==1:VerticalLayout {alignment:start;spacing:12px;
                 Switch{checked<=>root.mic;show-icon:true;glyph:@image-url("mic.svg");label:root.pt?"Microfone":"Microphone";}

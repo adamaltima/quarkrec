@@ -56,53 +56,15 @@ pub fn run(job: &Job, ctl: &Control) -> Result<PathBuf> {
         &job.source.name,
     )
 }
-/// Re-encode a finished recording in place. The original is replaced only when
-/// FFmpeg succeeds and the result is smaller.
-pub fn compress(file: &Path) -> Result<()> {
-    let tmp = file.with_extension("compressing.mp4");
-    let mut cmd = ffmpeg();
-    cmd.args(["-nostdin", "-loglevel", "error", "-y", "-i"])
-        .arg(file)
-        .args([
-            "-map", "0", "-c:v", "libx264", "-crf", "23", "-preset", "medium",
-        ])
-        .args([
-            "-pix_fmt",
-            "yuv420p",
-            "-c:a",
-            "copy",
-            "-movflags",
-            "+faststart",
-        ])
-        .arg(&tmp);
-    let result = (|| -> Result<()> {
-        let status = cmd.status().context("FFmpeg was not found on PATH")?;
-        ensure!(
-            status.success(),
-            "FFmpeg failed. The original has been kept."
-        );
-        if tmp.metadata()?.len() < file.metadata()?.len() {
-            fs::rename(&tmp, file)?;
-        }
-        Ok(())
-    })();
-    let _ = fs::remove_file(&tmp);
-    result
-}
-fn ffmpeg() -> std::process::Command {
-    #[allow(unused_mut)]
+pub fn convert(file: &Path, format: &str) -> Result<PathBuf> {
+    let out = file.with_extension(format);
+    ensure!(!out.exists(), "Output already exists");
     let mut cmd = std::process::Command::new("ffmpeg");
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000);
     }
-    cmd
-}
-pub fn convert(file: &Path, format: &str) -> Result<PathBuf> {
-    let out = file.with_extension(format);
-    ensure!(!out.exists(), "Output already exists");
-    let mut cmd = ffmpeg();
     cmd.args(["-nostdin", "-loglevel", "error", "-n", "-i"])
         .arg(file);
     match format {
