@@ -3,23 +3,22 @@ import { ComboBox, LineEdit, ScrollView, Slider, AboutSlint, Palette } from "std
 // Static layers keep the software renderer idle between interactions.
 global Ink {
     in-out property <bool> dark: true;
-    out property <color> bg: dark ? #131419 : #f4f5f8;
+    out property <color> bg: dark ? #202024 : #f3f3f6;
     out property <color> text: dark ? #f7f7fa : #171821;
     out property <color> sub: dark ? #b3b5c0 : #575b68;
     out property <color> line: dark ? #ffffff1c : #25293c20;
     out property <color> strong: dark ? #ffffff38 : #20294448;
     out property <color> mute: dark ? #ffffff0d : #ffffff9c;
     out property <color> hover: dark ? #ffffff1a : #ffffffed;
-    out property <color> accent: dark ? #ff8278 : #b62222;
-    out property <color> tint: dark ? #ff82781c : #ff877324;
-    out property <color> focus: dark ? #ffb3a7 : #9f2526;
-    out property <brush> glass: @linear-gradient(162deg, dark ? #ffffff10 : #ffffffee, dark ? #ffffff06 : #ffffff77);
-    out property <brush> button: @linear-gradient(175deg, #fa574e, #da2c30);
-    out property <brush> lifted: @linear-gradient(170deg, dark ? #ffffff24 : #ffffffff, dark ? #ffffff0d : #fffcfbcc);
+    out property <color> accent: dark ? #ff9a5c : #b34400;
+    out property <color> tint: dark ? #ff75291c : #ff752924;
+    out property <color> focus: dark ? #ffc19b : #9a3b00;
+    out property <brush> glass: dark ? #ffffff0d : #ffffffb3;
+    out property <brush> button: @linear-gradient(180deg, #e8610f, #d65305);
+    out property <brush> lifted: dark ? #ffffff17 : #ffffff;
 }
 component Ground inherits Rectangle {
-    background: @linear-gradient(147deg, Ink.dark ? #363844 : #e2e7f2, Ink.dark ? #1b1c23 : #f6f7fb 39%, Ink.dark ? #121318 : #e9ebf3 77%, Ink.dark ? #1f191f : #faebec);
-    Rectangle { background: @linear-gradient(225deg, Ink.dark ? #be564433 : #ffe1dcaa, #a8372600 40%); }
+    background: @linear-gradient(150deg, Ink.dark ? #252a3a : #e6ecf8, Ink.dark ? #202024 : #f3f3f6 42%, Ink.dark ? #202024 : #f3f3f6 68%, Ink.dark ? #2a2230 : #f6ecf0);
 }
 component Label inherits Text {
     color: Ink.text;
@@ -28,7 +27,7 @@ component Label inherits Text {
     overflow: elide;
 }
 component Glass inherits Rectangle {
-    border-radius: 15px; background: Ink.glass;
+    border-radius: 8px; background: Ink.glass;
     border-width: 1px; border-color: Ink.line;
 }
 component Glyph inherits Rectangle {
@@ -56,12 +55,12 @@ component Action inherits Rectangle {
     accessible-enabled: available;
     accessible-action-default=>{ if root.available { root.hit(); } }
     height:38px; min-width:34px; horizontal-stretch:1;
-    border-radius: icon-only ? self.height/2 : 11px;
+    border-radius: 5px;
     background: primary ? Ink.button : selected ? Ink.lifted : flat ? transparent : Ink.glass;
     border-width: 1px;
     border-color: focus.has-focus ? Ink.focus : primary ? #ffffff46 : selected || zone.has-hover ? Ink.strong : flat ? transparent : Ink.line;
     opacity: !available ? 0.45 : zone.pressed ? 0.78 : 1;
-    property <color> fg: primary ? white : danger ? Ink.accent : muted && !zone.has-hover ? Ink.sub : Ink.text;
+    property <color> fg: primary ? white : danger ? (Ink.dark ? #ff8278 : #b62222) : muted && !zone.has-hover ? Ink.sub : Ink.text;
     Rectangle {
         border-radius: parent.border-radius;
         background: zone.has-hover && root.available ? (root.primary ? #ffffff19 : Ink.mute) : transparent;
@@ -94,7 +93,7 @@ component Choice inherits Rectangle {
     accessible-role:button; accessible-label:label; accessible-action-default=>{root.hit();}
     horizontal-stretch:1;
     background: selected ? Ink.lifted : pointer-area.has-hover ? Ink.mute : transparent;
-    border-radius: tab ? 9px : 12px;
+    border-radius: 5px;
     border-width:1px; border-color:key.has-focus ? Ink.focus : selected ? Ink.strong : transparent;
     opacity:pointer-area.pressed ? 0.72 : 1;
     VerticalLayout {alignment:center;spacing:7px;
@@ -108,6 +107,7 @@ component Choice inherits Rectangle {
             horizontal-alignment:center;
         }
     }
+    if root.selected: Rectangle { width:18px; height:3px; border-radius:1.5px; y:parent.height - 6px; x:(parent.width - self.width)/2; background:#ff7529; }
     key:=FocusScope{key-pressed(event)=>{if(event.text==Key.Return||event.text==" "){root.hit();return accept;}return reject;}}
     pointer-area:=TouchArea{mouse-cursor:pointer;clicked=>{root.hit();}}
 }
@@ -115,6 +115,7 @@ component Switch inherits Rectangle {
     in property <string> label;
     in property <image> glyph;
     in property <bool> show-icon;
+    in property <string> state-text;
     in-out property <bool> checked;
     callback changed();
     function toggle() { root.checked=!root.checked;root.changed(); }
@@ -124,14 +125,15 @@ component Switch inherits Rectangle {
     HorizontalLayout { spacing:12px;
         if root.show-icon: Glyph{source:root.glyph;width:19px;colorize:root.checked ? Ink.accent : Ink.sub;}
         Label{text:root.label; horizontal-stretch:1; font-weight:500;}
-        Rectangle { width:38px; Rectangle {
-            width:38px; height:22px; border-radius:12px;
-            background:root.checked ? #e4443e : Ink.dark ? #ffffff2b : #9ca0ab;
-            border-width:1px; border-color:focus.has-focus ? Ink.focus : area.has-hover ? Ink.strong : Ink.line;
+        if root.state-text != "": Label{text:root.state-text; color:Ink.sub; font-size:12px; horizontal-alignment:right;}
+        Rectangle { width:40px; Rectangle {
+            width:40px; height:20px; y:(parent.height - self.height)/2; border-radius:10px;
+            background:root.checked ? #e8610f : transparent;
+            border-width:1px; border-color:focus.has-focus ? Ink.focus : root.checked ? #e8610f : Ink.sub;
             animate background { duration:120ms; }
             Rectangle{
-                width:16px;height:16px;x:root.checked ? 19px : 3px;y:3px;border-radius:8px;
-                background:root.checked || area.has-hover || !Ink.dark ? white : #e1e2ea;
+                width:12px;height:12px;x:root.checked ? 24px : 4px;y:4px;border-radius:6px;
+                background:root.checked ? white : Ink.sub;
                 animate x {duration:120ms;easing:ease-out;}
             }
         }}
@@ -148,7 +150,7 @@ component MenuField inherits Glass {
     in property <bool> source-field;
     callback selected(string);
     height: source-field ? 42px : 38px;
-    border-radius: 10px;
+    border-radius: 5px;
     border-color: picker.has-focus ? Ink.focus : Ink.line;
     horizontal-stretch: 1;
     HorizontalLayout {
@@ -195,7 +197,7 @@ export component Compact inherits Window {
     background:Ink.bg;
     Ground {}
     HorizontalLayout{padding-left:17px; padding-right:11px;spacing:11px;
-        Rectangle{width:9px;Rectangle{height:9px;border-radius:5px;background:root.paused ? #f7b764 : #ff574f;}}
+        Rectangle{width:9px;Rectangle{height:9px;border-radius:5px;background:root.paused ? #f7b764 : #ff7529;}}
         Label{font-size:16px;font-weight:600;text:root.timer;}
         Caption{horizontal-stretch:1;text:root.size;}
         Action{width:36px;height:36px;icon-only:true;glyph:root.paused ? @image-url("play.svg") : @image-url("pause.svg");label:root.paused ? (root.pt?"Retomar":"Resume") : (root.pt?"Pausar":"Pause");hit=>{root.action("pause");}}
@@ -298,9 +300,9 @@ export component MainWindow inherits Window {
             }
             Glass {height:100px;
                 VerticalLayout {padding-left:15px;padding-right:15px;alignment:center;spacing:3px;
-                    Switch{label:root.pt?"Microfone":"Microphone";glyph:@image-url("mic.svg");show-icon:true;checked<=>root.mic;changed=>{root.action("audio");}}
+                    Switch{label:root.pt?"Microfone":"Microphone";glyph:@image-url("mic.svg");show-icon:true;state-text:root.mic?(root.pt?"Ligado":"On"):(root.pt?"Desligado":"Off");checked<=>root.mic;changed=>{root.action("audio");}}
                     Divider {}
-                    Switch{label:root.pt?"Áudio do sistema":"System audio";glyph:@image-url("speaker.svg");show-icon:true;checked<=>root.sys;changed=>{root.action("audio");}}
+                    Switch{label:root.pt?"Áudio do sistema":"System audio";glyph:@image-url("speaker.svg");show-icon:true;state-text:root.sys?(root.pt?"Ligado":"On"):(root.pt?"Desligado":"Off");checked<=>root.sys;changed=>{root.action("audio");}}
                 }
                 if root.testing:Rectangle {
                     height:3px;x:15px;y:parent.height - 5px;width:parent.width - 30px;
@@ -338,7 +340,7 @@ export component MainWindow inherits Window {
         }
 
         if root.page==1:VerticalLayout{spacing:14px;
-            Glass{height:44px;border-radius:12px;
+            Glass{height:44px;border-radius:8px;
                 HorizontalLayout{padding:4px;spacing:3px;
                     Choice{tab:true;selected:root.section==0;label:root.pt?"Vídeo":"Video";hit=>{root.section=0;}}
                     Choice{tab:true;selected:root.section==1;label:root.pt?"Áudio":"Audio";hit=>{root.section=1;}}
@@ -401,7 +403,7 @@ export component MainWindow inherits Window {
                     for file[i] in root.files: Rectangle{
                         height:41px;
                         background:root.item==i?Ink.lifted:row.has-hover?Ink.mute:transparent;
-                        border-radius:10px;border-width:1px;border-color:row-focus.has-focus?Ink.focus:root.item==i?Ink.strong:transparent;
+                        border-radius:5px;border-width:1px;border-color:row-focus.has-focus?Ink.focus:root.item==i?Ink.strong:transparent;
                         accessible-role:button;accessible-label:file;
                         accessible-action-default=>{root.item=i;root.action("item");}
                         HorizontalLayout{padding-left:12px;padding-right:12px;spacing:10px;
@@ -452,7 +454,7 @@ export component MainWindow inherits Window {
             Action{height:44px;primary:true;available:root.ready;label:root.pt?"Usar região":"Use region";hit=>{root.action("back");}}
         }
         if root.recover && !root.busy && root.page==0:Action{label:root.pt?"Recuperar gravação interrompida":"Recover interrupted recording";hit=>{root.action("recover");}}
-        if root.status!="":Glass{height:38px;border-radius:10px;
+        if root.status!="":Glass{height:38px;border-radius:8px;
             Caption{x:10px;width:parent.width - 20px;text:root.status;wrap:word-wrap;horizontal-alignment:center;}
         }
     }
@@ -475,7 +477,7 @@ export component Selector inherits Window {
     Rectangle{
         x:min(root.start-x,root.end-x);y:min(root.start-y,root.end-y);
         width:abs(root.end-x - root.start-x);height:abs(root.end-y - root.start-y);
-        background:#ffffff18;border-color:#ff6655;border-width:2px;
+        background:#ffffff18;border-color:#ff7529;border-width:2px;
     }
     drag:=TouchArea{
         mouse-cursor:crosshair;
