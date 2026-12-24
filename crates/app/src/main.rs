@@ -53,6 +53,7 @@ fn read_ui(w: &Main, s: &mut Settings, mics: &[String]) {
     s.system_audio = w.get_sys();
     s.minimize = w.get_minimize();
     s.notify = w.get_notify();
+    s.compress = w.get_compress();
     s.cursor = w.get_cursor();
     s.frame_rate = FPS[w.get_fps().clamp(0, 3) as usize];
     s.max_height = HEIGHT[w.get_resolution().clamp(0, 4) as usize];
@@ -87,6 +88,7 @@ fn populate(w: &Main, s: &Settings) {
     w.set_sys(s.system_audio);
     w.set_cursor(s.cursor);
     w.set_notify(s.notify);
+    w.set_compress(s.compress);
     w.set_minimize(s.minimize);
     w.set_fps(pos(&FPS, s.frame_rate));
     w.set_resolution(pos(&HEIGHT, s.max_height));
@@ -660,6 +662,15 @@ impl App {
                     })();
                     message = format!("First segment: {message} • restarted with software encoder");
                     r = next;
+                }
+                if job.settings.compress
+                    && let Ok(file) = &r
+                    && let Err(e) = session::compress(file)
+                {
+                    if !message.is_empty() {
+                        message.push_str(" • ");
+                    }
+                    message.push_str(&format!("Not compressed: {e:#}"));
                 }
                 let _ = tx.send(Notice::Saved(r, message));
             });

@@ -1,0 +1,19 @@
+name: Windows build
+on:
+  push:
+    branches: [very-small-quality]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked -p quarkrec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuarkRec-Windows
+          path: target/release/quarkrec.exe
+          if-no-files-found: error
