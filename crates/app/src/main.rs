@@ -487,7 +487,9 @@ impl App {
                 w.hide()?;
             }
             "updates" => {
-                open::that("https://github.com/jeeanribeiro/quarkrec/releases")?;
+                open::that(
+                    "https://github.com/adamaltima/quarkrec/actions/workflows/windows-build.yml",
+                )?;
             }
             "library" => self.library(w, None),
             "item" => self.select(w),
