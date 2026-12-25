@@ -42,12 +42,12 @@ fn hint(w: &Main, s: impl ToString) {
 fn shown(w: &Main) {
     let _ = w.show();
     w.window().set_minimized(false);
-    glass(w);
+    glass(w, Main::set_glass);
 }
 /// Ask Windows to blur what is behind the window. The native window only
 /// exists once the event loop has run, so this is applied a moment later.
 #[cfg(windows)]
-fn glass(w: &Main) {
+fn glass<T: ComponentHandle + 'static>(w: &T, done: fn(&T, bool)) {
     if std::env::var_os("QUARKREC_NO_GLASS").is_some() {
         return;
     }
@@ -61,11 +61,11 @@ fn glass(w: &Main) {
         } else {
             window_vibrancy::apply_blur(&handle, None)
         };
-        w.set_glass(applied.is_ok());
+        done(&w, applied.is_ok());
     });
 }
 #[cfg(not(windows))]
-fn glass(_: &Main) {}
+fn glass<T: ComponentHandle>(_: &T, _: fn(&T, bool)) {}
 fn size(n: u64) -> String {
     format!("{:.1} MB", n as f64 / 1e6)
 }
@@ -701,15 +701,18 @@ impl App {
                     #[cfg(windows)]
                     {
                         self.bar.show()?;
+                        glass(&self.bar, Compact::set_glass);
                         if !backend::exclude_controls() {
                             self.bar.hide()?;
                         }
                     }
                     #[cfg(target_os = "macos")]
                     self.bar.show()?;
+                    glass(&self.bar, Compact::set_glass);
                     #[cfg(target_os = "linux")]
                     if w.get_mode() == 1 {
                         self.bar.show()?;
+                        glass(&self.bar, Compact::set_glass);
                     }
                 }
             }
@@ -918,7 +921,7 @@ fn run() -> Result<()> {
         }
     });
     w.show()?;
-    glass(&w);
+    glass(&w, Main::set_glass);
     if !preview {
         let _ = app.borrow().tray.show();
     }

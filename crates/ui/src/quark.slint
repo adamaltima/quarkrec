@@ -192,10 +192,13 @@ export component Compact inherits Window {
     in property <bool> paused;
     in property <string> timer;
     in property <string> size;
+    in property <bool> glass;
     callback action(string);
+    icon:@image-url("quark.svg");
     title:"S REC · REC";width:310px;height:60px;always-on-top:true;
-    background:Ink.bg;
-    Ground {}
+    background:root.glass ? transparent : Ink.bg;
+    Ground { opacity: root.glass ? 0.72 : 1; }
+    Glass { x:6px; y:6px; width:parent.width - 12px; height:parent.height - 12px; }
     HorizontalLayout{padding-left:17px; padding-right:11px;spacing:11px;
         Rectangle{width:9px;Rectangle{height:9px;border-radius:5px;background:root.paused ? #f7b764 : #ff7529;}}
         Label{font-size:16px;font-weight:600;text:root.timer;}
