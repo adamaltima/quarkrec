@@ -66,4 +66,8 @@ During a take, `*.partial.mp4` and `*.journal` files are expected. Keep them tog
 
 ## License
 
-QuarkRec's own code is [MIT licensed](LICENSE). The UI is built with [Slint](https://slint.dev) and includes its AboutSlint attribution in Settings. Third-party crates, codecs, media frameworks and optional tools retain their respective licenses.
+QuarkRec's own code is [MIT licensed](LICENSE). The UI is built with [Slint](https://slint.dev) under its royalty-free license, which needs this badge on the public download page when the AboutSlint widget is not shown in the app.
+
+[![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)
+
+ Third-party crates, codecs, media frameworks and optional tools retain their respective licenses.

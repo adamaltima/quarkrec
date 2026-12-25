@@ -1,4 +1,4 @@
-import { ComboBox, LineEdit, ScrollView, Slider, AboutSlint, Palette } from "std-widgets.slint";
+import { ComboBox, LineEdit, ScrollView, Slider, Palette } from "std-widgets.slint";
 
 // Static layers keep the software renderer idle between interactions.
 global Ink {
@@ -389,7 +389,6 @@ export component MainWindow inherits Window {
                     Caption{height:24px;text:root.folder;}
                     Action{label:root.pt?"Escolher pasta":"Choose save folder";hit=>{root.action("choose");}}
                     Action{label:root.pt?"Buscar atualizações":"Check for updates";hit=>{root.action("updates");}}
-                    AboutSlint{}
                 }
             }
             Action{height:44px;primary:true;type-size:14px;label:root.pt?"Salvar preferências":"Save settings";hit=>{root.action("back");}}
