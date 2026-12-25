@@ -177,10 +177,10 @@ export component RecorderTray inherits SystemTrayIcon {
     in property <bool> pt;
     in property <bool> active;
     in property <bool> paused;
-    icon:@image-url("quark.svg");tooltip:"QuarkRec";
+    icon:@image-url("quark.svg");tooltip:"S REC";
     callback action(string);
     Menu {
-        MenuItem {title:root.pt ? "Abrir QuarkRec" : "Open QuarkRec";activated=>{root.action("open");}}
+        MenuItem {title:root.pt ? "Abrir S REC" : "Open S REC";activated=>{root.action("open");}}
         MenuItem {title:root.active ? (root.pt?"Parar":"Stop") : (root.pt?"Gravar":"Record");activated=>{root.action("toggle");}}
         MenuItem {title:root.paused ? (root.pt?"Retomar":"Resume") : (root.pt?"Pausar":"Pause");enabled:root.active;activated=>{root.action("pause");}}
         MenuItem {title:root.pt ? "Sair" : "Quit";activated=>{root.action("quit");}}
@@ -193,7 +193,7 @@ export component Compact inherits Window {
     in property <string> timer;
     in property <string> size;
     callback action(string);
-    title:"QuarkRec · REC";width:310px;height:60px;always-on-top:true;
+    title:"S REC · REC";width:310px;height:60px;always-on-top:true;
     background:Ink.bg;
     Ground {}
     HorizontalLayout{padding-left:17px; padding-right:11px;spacing:11px;
@@ -205,13 +205,15 @@ export component Compact inherits Window {
     }
 }
 export component MainWindow inherits Window {
-    title:"QuarkRec";
+    title:"S REC";
     init => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     changed dark => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     icon:@image-url("quark.svg");
     width:400px;
     height:(root.page==0 ? 458px : 524px) + (root.status=="" ? 0px : 54px) + (root.recover && !root.busy && root.page==0 ? 54px : 0px);
-    background:Ink.bg;
+    // True once Windows is painting its blur behind the window.
+    in property <bool> glass;
+    background:root.glass ? transparent : Ink.bg;
     in property <bool> ready;
     in property <bool> saving;
     in property <bool> portal;
@@ -264,13 +266,13 @@ export component MainWindow inherits Window {
     in property <bool> testing;
     callback action(string);
 
-    Ground {}
+    Ground { opacity: root.glass ? 0.72 : 1; }
     VerticalLayout{
         padding:22px;spacing:16px;
         HorizontalLayout{height:36px;spacing:11px;
             if root.page==0:Rectangle{width:30px;Image{width:30px;height:30px;source:Ink.dark ? @image-url("quark.svg") : @image-url("quark-light.svg");}}
             if root.page!=0:Action{icon-only:true;label:root.pt?"Voltar":"Back";glyph:@image-url("back.svg");width:36px;height:36px;hit=>{root.action(root.page==3?"cancel-region":"back");}}
-            Label{font-size:20px;font-weight:600;letter-spacing:-0.5px;horizontal-stretch:1;text:root.page==0 ? "QuarkRec" : root.page==1 ? (root.pt?"Preferências":"Settings") : root.page==3 ? (root.pt?"Região":"Region") : (root.pt?"Gravações":"Recordings");}
+            Label{font-size:20px;font-weight:600;letter-spacing:-0.5px;horizontal-stretch:1;text:root.page==0 ? "S REC" : root.page==1 ? (root.pt?"Preferências":"Settings") : root.page==3 ? (root.pt?"Região":"Region") : (root.pt?"Gravações":"Recordings");}
             if root.page==0 && !root.busy: Action{icon-only:true;label:root.pt?"Preferências":"Settings";glyph:@image-url("settings.svg");width:36px;height:36px;icon-size:19px;hit=>{root.section=0;root.action("settings");}}
             if root.page==2:Action{icon-only:true;label:root.pt?"Abrir pasta":"Open folder";glyph:@image-url("folder.svg");width:36px;height:36px;hit=>{root.action("folder");}}
         }
@@ -461,7 +463,7 @@ export component MainWindow inherits Window {
 }
 
 export component Selector inherits Window {
-    title:"QuarkRec · Region";background:#12162755;no-frame:true;always-on-top:true;
+    title:"S REC · Region";background:#12162755;no-frame:true;always-on-top:true;
     callback chosen(float,float,float,float);
     callback cancel();
     in property <string> tip;

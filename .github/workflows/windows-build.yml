@@ -13,8 +13,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --locked -p qr-windows sink::synthetic -- --nocapture
       - run: cargo build --release --locked -p quarkrec
+      - run: copy "target\release\quarkrec.exe" "S REC.exe"
+        shell: cmd
       - uses: actions/upload-artifact@v4
         with:
-          name: QuarkRec-Windows
-          path: target/release/quarkrec.exe
+          name: S-REC-Windows
+          path: S REC.exe
           if-no-files-found: error

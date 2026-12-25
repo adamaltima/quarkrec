@@ -22,6 +22,9 @@ arboard={version="3",default-features=false}
 
 [target.'cfg(windows)'.dependencies]
 qr-windows={path="../capture-windows"}
+slint={workspace=true,features=["renderer-femtovg","raw-window-handle-06"]}
+window-vibrancy="0.6"
+windows-version="0.1"
 
 [target.'cfg(target_os="macos")'.dependencies]
 qr-macos={path="../capture-macos"}

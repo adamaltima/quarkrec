@@ -42,7 +42,30 @@ fn hint(w: &Main, s: impl ToString) {
 fn shown(w: &Main) {
     let _ = w.show();
     w.window().set_minimized(false);
+    glass(w);
 }
+/// Ask Windows to blur what is behind the window. The native window only
+/// exists once the event loop has run, so this is applied a moment later.
+#[cfg(windows)]
+fn glass(w: &Main) {
+    if std::env::var_os("QUARKREC_NO_GLASS").is_some() {
+        return;
+    }
+    let weak = w.as_weak();
+    Timer::single_shot(Duration::from_millis(100), move || {
+        let Some(w) = weak.upgrade() else { return };
+        let handle = w.window().window_handle();
+        // Acrylic lags while dragging on Windows 10, so use plain blur there.
+        let applied = if windows_version::OsVersion::current().build >= 22000 {
+            window_vibrancy::apply_acrylic(&handle, None)
+        } else {
+            window_vibrancy::apply_blur(&handle, None)
+        };
+        w.set_glass(applied.is_ok());
+    });
+}
+#[cfg(not(windows))]
+fn glass(_: &Main) {}
 fn size(n: u64) -> String {
     format!("{:.1} MB", n as f64 / 1e6)
 }
@@ -487,7 +510,7 @@ impl App {
             "trash" => {
                 let file = self.item(w)?.path.clone();
                 if rfd::MessageDialog::new()
-                    .set_title("QuarkRec")
+                    .set_title("S REC")
                     .set_description(tr(
                         w,
                         "Move the selected file to Trash?",
@@ -737,6 +760,13 @@ fn run() -> Result<()> {
     } else {
         Some(files::singleton()?)
     };
+    // The software renderer cannot draw a see-through window.
+    #[cfg(windows)]
+    if std::env::var_os("QUARKREC_NO_GLASS").is_none() {
+        slint::BackendSelector::new()
+            .renderer_name("femtovg".into())
+            .select()?;
+    }
     let w = Main::new()?;
     let s = if preview {
         Settings::default()
@@ -888,6 +918,7 @@ fn run() -> Result<()> {
         }
     });
     w.show()?;
+    glass(&w);
     if !preview {
         let _ = app.borrow().tray.show();
     }
@@ -980,7 +1011,7 @@ fn run() -> Result<()> {
 }
 fn main() {
     if let Err(err) = run() {
-        eprintln!("QuarkRec: {err:#}");
+        eprintln!("S REC: {err:#}");
         #[cfg(debug_assertions)]
         if std::env::var_os("QUARKREC_WGC_TEST").is_some()
             || std::env::var_os("QUARKREC_SNAPSHOT").is_some()
@@ -988,7 +1019,7 @@ fn main() {
             std::process::exit(1);
         }
         let _ = rfd::MessageDialog::new()
-            .set_title("QuarkRec")
+            .set_title("S REC")
             .set_description(format!("{err:#}"))
             .set_level(rfd::MessageLevel::Error)
             .show();

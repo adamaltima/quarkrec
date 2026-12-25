@@ -433,7 +433,7 @@ pub fn exclude_controls() -> bool {
     use windows::Win32::UI::WindowsAndMessaging::*;
     // SAFETY: never change windows owned by other processes.
     unsafe {
-        let Ok(w) = FindWindowW(None, windows::core::w!("QuarkRec · REC")) else {
+        let Ok(w) = FindWindowW(None, windows::core::w!("S REC · REC")) else {
             return false;
         };
         let mut pid = 0;
@@ -446,7 +446,7 @@ pub fn own_source() -> Result<Source> {
     use windows::Win32::UI::WindowsAndMessaging::*;
     // SAFETY: the smoke test is restricted to the app's own client window.
     unsafe {
-        let w = FindWindowW(None, windows::core::w!("QuarkRec"))?;
+        let w = FindWindowW(None, windows::core::w!("S REC"))?;
         let mut pid = 0;
         GetWindowThreadProcessId(w, Some(&mut pid));
         ensure!(pid == std::process::id(), "Not a QuarkRec test window");

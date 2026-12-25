@@ -8,10 +8,10 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "QuarkRec Screen Recorder"
+   VALUE "FileDescription", "S REC Screen Recorder"
    VALUE "CompanyName", "Jean Ribeiro"
    VALUE "FileVersion", "2.0.0"
-   VALUE "ProductName", "QuarkRec"
+   VALUE "ProductName", "S REC"
    VALUE "ProductVersion", "2.0.0"
   END
  END

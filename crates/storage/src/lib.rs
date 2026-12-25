@@ -22,8 +22,7 @@ pub fn singleton() -> Result<File> {
         .create(true)
         .truncate(false)
         .open(config().join("instance.lock"))?;
-    lock.try_lock_exclusive()
-        .context("QuarkRec is already open")?;
+    lock.try_lock_exclusive().context("S REC is already open")?;
     Ok(lock)
 }
 pub fn read_settings() -> Settings {
